@@ -110,10 +110,23 @@ const ReelCard = memo(({ reel, isPlaying, onPlay }) => {
   );
 });
 
-export default function EventGallery() {
+export default function EventGallery({ customPhotos }) {
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState('reels');
+
+  const normalizedCustomPhotos = useMemo(() => {
+    if (!Array.isArray(customPhotos)) return [];
+    return customPhotos
+      .map((item) => (typeof item === 'string' ? item : item?.url))
+      .filter(Boolean);
+  }, [customPhotos]);
+
+  const hasCustomPhotos = normalizedCustomPhotos.length > 0;
+  const [activeTab, setActiveTab] = useState(hasCustomPhotos ? 'photos' : 'reels');
   const [playingVideoId, setPlayingVideoId] = useState(null);
+
+  useEffect(() => {
+    setActiveTab(hasCustomPhotos ? 'photos' : 'reels');
+  }, [hasCustomPhotos]);
 
   useEffect(() => {
     const domains = ['https://www.youtube.com', 'https://img.youtube.com', 'https://www.google.com'];
@@ -135,18 +148,20 @@ export default function EventGallery() {
   }, [galleryResponse]);
 
   const photos = useMemo(() => {
+    if (hasCustomPhotos) return normalizedCustomPhotos;
     if (!galleryResponse?.data?.photos) return [];
     return galleryResponse.data.photos;
-  }, [galleryResponse]);
+  }, [hasCustomPhotos, normalizedCustomPhotos, galleryResponse]);
 
   const videos = useMemo(() => {
     if (!galleryResponse?.data?.videos) return [];
     return galleryResponse.data.videos.map(url => ({ url }));
   }, [galleryResponse]);
 
-  const displayPhotos = useMemo(() =>
-    photos.length > 0 && photos.length < 10 ? [...photos, ...photos] : photos
-    , [photos]);
+  const displayPhotos = useMemo(() => {
+    if (hasCustomPhotos) return photos;
+    return photos.length > 0 && photos.length < 10 ? [...photos, ...photos] : photos;
+  }, [hasCustomPhotos, photos]);
 
   const displayReels = useMemo(() =>
     reels.length > 0 && reels.length < 12 ? [...reels, ...reels, ...reels] : reels
@@ -221,7 +236,9 @@ export default function EventGallery() {
         <div className="w-full relative min-h-[450px]">
           <div className={`transition-all duration-700 absolute top-0 left-0 w-full ${activeTab === 'photos' ? 'opacity-100 z-10 translate-y-0 relative' : 'opacity-0 -z-10 translate-y-10'}`}>
             <Swiper
-              grabCursor={true} loop={displayPhotos.length > 1}
+              key={hasCustomPhotos ? `custom-${displayPhotos.length}` : 'default-photos'}
+              grabCursor={true}
+              loop={hasCustomPhotos ? displayPhotos.length > 4 : displayPhotos.length > 1}
               autoplay={{ delay: 3000, disableOnInteraction: false }}
               pagination={{ clickable: true, dynamicBullets: true }} navigation={true}
               breakpoints={{

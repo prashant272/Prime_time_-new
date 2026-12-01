@@ -254,55 +254,69 @@ const AdminAwardEvents = () => {
               </div>
 
               {/* Gallery Images */}
-              {formData.status !== 'upcoming' && (
-                <div className="space-y-4">
+              <div className="space-y-4">
+                <div>
                   <label className="block text-sm font-semibold text-slate-700">Photo Gallery</label>
-
-                  {existingGallery.length > 0 && (
-                    <div className="p-4 bg-slate-50 border border-slate-200 rounded-lg">
-                      <p className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-3">Current Gallery ({existingGallery.length})</p>
-                      <div className="flex flex-wrap gap-3">
-                        {existingGallery.map((img, i) => (
-                          <div key={i} className="relative w-16 h-16 rounded-md overflow-hidden border border-slate-300 shadow-sm group">
-                            <img src={img.url} alt="Archive" className="w-full h-full object-cover" />
-                            <button type="button" onClick={() => setExistingGallery(prev => prev.filter((_, idx) => idx !== i))} className="absolute inset-0 bg-red-600/90 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                              <Trash2 size={16} />
-                            </button>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {galleryImageFiles.length > 0 && (
-                    <div className="p-4 bg-blue-50 border border-blue-100 rounded-lg">
-                      <p className="text-xs font-bold text-blue-700 uppercase tracking-wide mb-3">Selected to Upload ({galleryImageFiles.length})</p>
-                      <div className="flex flex-wrap gap-3">
-                        {Array.from(galleryImageFiles).map((file, i) => (
-                          <div key={i} className="relative w-16 h-16 rounded-md overflow-hidden border border-blue-300 shadow-sm group">
-                            <img src={URL.createObjectURL(file)} alt="Staged" className="w-full h-full object-cover" />
-                            <button type="button" onClick={() => {
-                              const dt = new DataTransfer();
-                              Array.from(galleryImageFiles).filter((_, idx) => idx !== i).forEach(f => dt.items.add(f));
-                              setGalleryImageFiles(dt.files);
-                            }} className="absolute inset-0 bg-red-600/90 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                              <Trash2 size={16} />
-                            </button>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="relative">
-                    <input type="file" id="gallery-upload" multiple accept="image/*" onChange={e => setGalleryImageFiles(e.target.files)} className="hidden" />
-                    <label htmlFor="gallery-upload" className="flex flex-col items-center justify-center w-full py-6 border-2 border-dashed border-slate-300 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-colors cursor-pointer text-slate-500 hover:text-blue-600">
-                      <Plus size={24} className="mb-2" />
-                      <span className="text-sm font-medium">Add Photos</span>
-                    </label>
-                  </div>
+                  <p className="text-xs text-slate-500 mt-0.5">Optional: Upload multiple photos for this award&apos;s Media Gallery. If empty, default gallery photos will be shown.</p>
                 </div>
-              )}
+
+                {existingGallery.length > 0 && (
+                  <div className="p-4 bg-slate-50 border border-slate-200 rounded-lg">
+                    <p className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-3">Current Gallery ({existingGallery.length})</p>
+                    <div className="flex flex-wrap gap-3">
+                      {existingGallery.map((img, i) => (
+                        <div key={i} className="relative w-16 h-16 rounded-md overflow-hidden border border-slate-300 shadow-sm group">
+                          <img src={img.url} alt="Archive" className="w-full h-full object-cover" />
+                          <button type="button" onClick={() => setExistingGallery(prev => prev.filter((_, idx) => idx !== i))} className="absolute inset-0 bg-red-600/90 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                            <Trash2 size={16} />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {galleryImageFiles.length > 0 && (
+                  <div className="p-4 bg-blue-50 border border-blue-100 rounded-lg">
+                    <p className="text-xs font-bold text-blue-700 uppercase tracking-wide mb-3">Selected to Upload ({galleryImageFiles.length})</p>
+                    <div className="flex flex-wrap gap-3">
+                      {Array.from(galleryImageFiles).map((file, i) => (
+                        <div key={i} className="relative w-16 h-16 rounded-md overflow-hidden border border-blue-300 shadow-sm group">
+                          <img src={URL.createObjectURL(file)} alt="Staged" className="w-full h-full object-cover" />
+                          <button
+                            type="button"
+                            onClick={() => setGalleryImageFiles(prev => Array.from(prev).filter((_, idx) => idx !== i))}
+                            className="absolute inset-0 bg-red-600/90 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="relative">
+                  <input
+                    type="file"
+                    id="gallery-upload"
+                    multiple
+                    accept="image/*"
+                    onChange={e => {
+                      const newFiles = Array.from(e.target.files || []);
+                      if (newFiles.length > 0) {
+                        setGalleryImageFiles(prev => [...Array.from(prev), ...newFiles]);
+                      }
+                      e.target.value = '';
+                    }}
+                    className="hidden"
+                  />
+                  <label htmlFor="gallery-upload" className="flex flex-col items-center justify-center w-full py-6 border-2 border-dashed border-slate-300 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-colors cursor-pointer text-slate-500 hover:text-blue-600">
+                    <Plus size={24} className="mb-2" />
+                    <span className="text-sm font-medium">Add Photos</span>
+                  </label>
+                </div>
+              </div>
             </div>
 
             {/* Video Links */}

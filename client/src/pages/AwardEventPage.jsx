@@ -210,7 +210,7 @@ const AwardEventPage = () => {
             </div>
           </section>
         )}
-        <EventGallery />
+        <EventGallery customPhotos={event.galleryImages} />
 
         {/* Section 4: Related Awards */}
         <RelatedAwards relatedEvents={relatedEvents} categorySlug={categorySlug} />

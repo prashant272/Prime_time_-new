@@ -41,7 +41,13 @@ const Navbar = () => {
     if (catId === 'upcoming-hardcode') {
       return events.filter(ev => ev.status === 'upcoming');
     }
-    return events.filter(ev => ev.category?._id === catId && ev.status !== 'upcoming');
+    return events
+      .filter(ev => ev.category?._id === catId)
+      .sort((a, b) => {
+        if (a.status === 'upcoming' && b.status !== 'upcoming') return -1;
+        if (a.status !== 'upcoming' && b.status === 'upcoming') return 1;
+        return 0;
+      });
   };
 
   const [activeCategory, setActiveCategory] = useState(null);

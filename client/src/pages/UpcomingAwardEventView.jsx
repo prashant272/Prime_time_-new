@@ -150,7 +150,7 @@ const UpcomingAwardEventView = ({ event, categorySlug, relatedEvents }) => {
                         </div>
                     </div>
                 </div>
-                <EventGallery />
+                <EventGallery customPhotos={event.galleryImages} />
 
                 {/* Guests Carousel */}
                 <div className="my-20 -mx-4 md:mx-0">
